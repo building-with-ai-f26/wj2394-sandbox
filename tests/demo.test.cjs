@@ -117,3 +117,40 @@ test('friend chat sends sourced cuisine through both stages without sending full
   assert.ok(requests.every(({body}) => !('googleReviews' in body.places[0])));
   assert.deepEqual(results,[response]);
 });
+
+test('an empty shortlist reaches the transcript and results with its request-specific explanation', async () => {
+  for (const matches of [[], [{id:'outside-guide', reason:'Invalid candidate.'}]]) {
+    const reply = 'I couldn’t confirm a saved coffee spot in Williamsburg. Would nearby Greenpoint work?';
+    const response = {reply, matches};
+    const transcript = [];
+    const requests = [];
+    const results = [];
+    const nodes = new Map([
+      ['#occasion', {value:'Coffee in Williamsburg?', addEventListener() {}}],
+      ['#plan-messages', {append: bubble => transcript.push(bubble)}]
+    ]);
+    const context = vm.createContext({
+      document:{
+        querySelector:selector => nodes.get(selector) ?? {},
+        createElement:() => ({remove() {}})
+      },
+      fetch:async route => {
+        requests.push(route);
+        return {ok:true, json:async () => response};
+      }
+    });
+    vm.runInContext(fs.readFileSync('docs/prototype/chat.js','utf8'),context);
+    const chat = context.createPlanChat({
+      getPlaces:() => [{id:'saved',tags:[]}],
+      preparePlaces:() => assert.fail('An empty shortlist needs no venue checks.'),
+      onResults:result => results.push(result)
+    });
+    await chat.submit();
+    assert.deepEqual(requests,['/api/plan/shortlist']);
+    assert.equal(results.length,1);
+    assert.equal(results[0].matches.length,0);
+    assert.equal(transcript.at(-1).textContent,results[0].reply);
+    if (matches.length) assert.notEqual(results[0].reply,reply);
+    else assert.equal(results[0].reply,reply);
+  }
+});
