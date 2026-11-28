@@ -90,7 +90,9 @@ function createPlanChat({getPlaces, preparePlaces, onResults, getOwner = () => n
       const guideIds = new Set(guide.map(place => place.id));
       const ids = [...new Set(candidates.matches.map(match => match.id))].filter(id => guideIds.has(id));
       if(!ids.length) {
-        const reply = 'I couldn’t find a strong lead in this saved guide for that plan. Try adding a neighborhood or changing one preference.';
+        const reply = !candidates.matches.length && typeof candidates.reply === 'string' && candidates.reply.trim()
+          ? candidates.reply
+          : 'I couldn’t confirm a match in this saved guide. Which part of the plan would you be open to changing?';
         messages.push(turn,{role:'assistant',content:reply});
         progress.remove();
         append('assistant',reply);
