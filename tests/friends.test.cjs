@@ -17,6 +17,18 @@ function setup(api) {
     };
   }
   function element(id) {if(!elements.has(id))elements.set(id,node());return elements.get(id);}
+  const finderSection = {};
+  const guidesSection = {};
+  const sections = [finderSection, guidesSection];
+  element('#friends-following').parentElement = guidesSection;
+  element('#friend-request-form').parentElement = finderSection;
+  for(const section of sections) {
+    Object.defineProperty(section,'previousElementSibling',{get:()=>sections[sections.indexOf(section)-1]});
+    section.before = sibling => {
+      sections.splice(sections.indexOf(sibling),1);
+      sections.splice(sections.indexOf(section),0,sibling);
+    };
+  }
   const context = vm.createContext({
     document:{querySelector:element,createElement:node},
     window:{addEventListener:(type,handler)=>{events[type] = handler;}},
@@ -39,7 +51,7 @@ function setup(api) {
 test('pending requests never offer a readable guide',async () => {
   const app = setup(async()=>({following:[],outgoing:[person],requests:[],followers:[]}));
   await app.controller.setSession(true);
-  assert.equal(app.button('#friends-following','Search guide'),undefined);
+  assert.equal(app.button('#friends-following','Search this guide'),undefined);
   assert.ok(app.button('#friends-outgoing','Cancel request'));
   assert.equal(app.controller.getOwner(),null);
 });
@@ -58,7 +70,7 @@ test('revoked access clears the selected guide when the window regains focus',as
     ? {following:[person],outgoing:[],requests:[],followers:[]}
     : revoked ? {error:'Access removed',status:403} : {owner:person,places:[],revision:1});
   await app.controller.setSession(true);
-  await app.button('#friends-following','Search guide').onclick();
+  await app.button('#friends-following','Search this guide').onclick();
   assert.equal(app.controller.getOwner().id,person.id);
   revoked = true;
   await app.events.focus();
@@ -72,7 +84,7 @@ test('a guide response arriving after sign-out cannot restore private data',asyn
     ? {following:[person],outgoing:[],requests:[],followers:[]}
     : new Promise(resolve=>{release = ()=>resolve({owner:person,places:[],revision:1});}));
   await app.controller.setSession(true);
-  const loading = app.button('#friends-following','Search guide').onclick();
+  const loading = app.button('#friends-following','Search this guide').onclick();
   await new Promise(setImmediate);
   app.controller.setSession(false);
   release();
@@ -111,8 +123,8 @@ test('finding an exact handle previews an identity before sending an ID-bound re
   assert.ok(app.button('#friends-outgoing','Cancel request'));
   approved=true;
   await app.controller.refresh();
-  assert.ok(app.button('#friend-preview','Search guide'));
-  assert.ok(app.button('#friends-following','Search guide'));
+  assert.ok(app.button('#friend-preview','Search this guide'));
+  assert.ok(app.button('#friends-following','Search this guide'));
 });
 
 test('editing a username discards a preview still being looked up',async () => {
@@ -160,7 +172,7 @@ test('approving a reader offers follow back and leaves the reverse guide pending
   assert.ok(app.button('#friends-followers','Requested'));
   assert.ok(app.button('#friends-followers','Remove access'));
   assert.equal(app.button('#friends-followers','Follow back'),undefined);
-  assert.equal(app.button('#friends-following','Search guide'),undefined);
+  assert.equal(app.button('#friends-following','Search this guide'),undefined);
   await app.controller.openGuide(person.id);
   assert.equal(app.calls.some(call=>call.url.endsWith('/friend-guide')),false);
 
@@ -168,7 +180,7 @@ test('approving a reader offers follow back and leaves the reverse guide pending
   await app.controller.refresh();
   assert.equal(app.button('#friends-followers','Follow back'),undefined);
   assert.equal(app.button('#friends-followers','Requested'),undefined);
-  await app.button('#friends-following','Search guide').onclick();
+  await app.button('#friends-following','Search this guide').onclick();
   assert.equal(app.controller.getOwner().id,person.id);
 });
 
@@ -228,7 +240,7 @@ test('approve and follow back grants only incoming access until the other person
   await app.button('#friends-requests','Approve and follow back').onclick();
   assert.ok(app.button('#friends-followers','Requested'));
   assert.ok(app.button('#friends-followers','Remove access'));
-  assert.equal(app.button('#friends-following','Search guide'),undefined);
+  assert.equal(app.button('#friends-following','Search this guide'),undefined);
   assert.match(app.element('#friends-status').textContent,/Request approved.*request sent/);
   await app.controller.openGuide(person.id);
   assert.equal(app.calls.some(call=>call.url.endsWith('/friend-guide')),false);

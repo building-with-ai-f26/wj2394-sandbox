@@ -14,21 +14,6 @@
 <header class="discover-heading">
   <h1 id="discover-title" tabindex="-1">What are you in the mood for?</h1>
 </header>
-<div id="guide-context">
-  <details id="guide-picker" class="guide-picker">
-    <summary><span class="guide-caption">Search in</span> <strong id="guide-person">My places</strong></summary>
-    <div class="guide-choices">
-      <button id="use-my-guide" class="text-button" type="button">My places</button>
-      <div class="friend-guide-choices">
-        <h2>Friends’ guides</h2>
-        <div id="guide-friends"></div>
-        <p id="guide-friends-empty" class="small" hidden>No approved guides yet.</p>
-        <button type="button" class="text-button" data-view="friends">Find friends</button>
-      </div>
-    </div>
-  </details>
-  <div id="demo-notice" class="sample-guide" hidden><strong>NYC sample guide</strong><button id="leave-demo" class="text-button" type="button">Return to my places</button></div>
-</div>
 <section id="welcome-tour" aria-labelledby="tour-heading" hidden>
   <div class="tour-top"><span id="tour-progress"></span><button id="tour-skip" class="text-button" type="button">Skip tour</button></div>
   <h2 id="tour-heading" tabindex="-1"></h2>
@@ -44,6 +29,21 @@
   <div class="search-field">
     <label for="occasion" class="visually-hidden">Describe your plan</label>
     <div class="plan-composer">
+      <div id="guide-context">
+        <details id="guide-picker" class="guide-picker">
+          <summary><span class="guide-caption">Search in</span> <strong id="guide-person">My places</strong></summary>
+          <div class="guide-choices">
+            <button id="use-my-guide" class="text-button" type="button">My places</button>
+            <div class="friend-guide-choices">
+              <h2>Friends’ guides</h2>
+              <div id="guide-friends"></div>
+              <p id="guide-friends-empty" class="small" hidden>No approved guides yet.</p>
+              <button type="button" class="text-button" data-view="friends">Find friends</button>
+            </div>
+          </div>
+        </details>
+        <div id="demo-notice" class="sample-guide" hidden><strong>NYC sample guide</strong><button id="leave-demo" class="text-button" type="button">Return to my places</button></div>
+      </div>
       <textarea id="occasion" maxlength="2000" rows="2" placeholder="Dinner with a friend, somewhere we can talk…"></textarea>
       <button id="plan-send" class="primary" type="submit">Find places</button>
     </div>
@@ -57,7 +57,7 @@
     <button id="browse-friend-places" class="text-button" type="button" aria-controls="results" aria-expanded="false" hidden>Browse saved places</button>
   </div>
 </form>
-<div class="discover-options">
+<div class="discover-options" id="discover-options">
   <div id="guide-empty" hidden>
     <p id="guide-empty-copy">Your guide is empty.</p>
     <button type="button" class="text-button" data-view="places">Add or import places</button>
@@ -143,7 +143,13 @@
   <div class="actions"><button id="cancel-import" type="button" class="secondary">Back</button><button id="confirm-import" type="button" class="primary">Add to my guide</button></div>
 </section>
 </dialog>
-<p id="queue-summary"></p><div id="my-places" class="saved-list"></div><details class="utility-group" id="manage-places"><summary>Manage saved places</summary><p id="guide-storage-note" class="privacy-note">Your places are saved in this browser.</p><p class="small">Approved followers can see account places that are shown in your guide.</p><div class="actions"><button class="secondary" id="show-all-in-guide" type="button">Show all in guide</button><button class="text-button" id="export-places" type="button">Export backup ↓</button><label class="text-button button" for="restore-file">Restore backup ↑</label><input class="visually-hidden" id="restore-file" type="file" accept=".json,application/json"></div><div class="place-selection-toolbar" role="group" aria-label="Select saved places">
+<p id="queue-summary"></p>
+<div id="saved-search" class="saved-search" hidden>
+  <label for="saved-query">Search saved places</label>
+  <input id="saved-query" type="search" placeholder="Name, neighborhood, or category" autocomplete="off" aria-controls="my-places">
+  <p id="saved-search-status" class="small" role="status" aria-atomic="true"></p>
+</div>
+<div id="my-places" class="saved-list"></div><details class="utility-group" id="manage-places"><summary>Manage saved places</summary><p id="guide-storage-note" class="privacy-note">Your places are saved in this browser.</p><p class="small">Approved followers can see account places that are shown in your guide.</p><div class="actions"><button class="secondary" id="show-all-in-guide" type="button">Show all in guide</button><button class="text-button" id="export-places" type="button">Export backup ↓</button><label class="text-button button" for="restore-file">Restore backup ↑</label><input class="visually-hidden" id="restore-file" type="file" accept=".json,application/json"></div><div class="place-selection-toolbar" role="group" aria-label="Select saved places">
 <div class="actions"><button id="select-all-places" type="button" class="secondary">Select all</button><button id="clear-place-selection" type="button" class="text-button" disabled>Clear selection</button><span id="selection-count" role="status" aria-live="polite">0 selected</span></div>
 <div class="actions"><button id="show-selected-places" type="button" class="secondary" disabled>Show selected in guide</button><button id="hide-selected-places" type="button" class="secondary" disabled>Hide selected</button><button id="remove-selected-places" type="button" class="secondary" disabled>Remove selected</button></div>
 <p class="small">Showing account places makes them visible to approved followers.</p>

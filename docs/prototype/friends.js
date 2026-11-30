@@ -77,7 +77,7 @@ function createFriends({beforeSwitch, onSelect, onClear, onFollowing = () => {}}
     const approved = preview.connection_status==='approved';
     const {row,actions} = personRow(preview,approved);
     if(approved) {
-      addAction(actions,'preview:search','Search guide',()=>openGuide(preview.id),true);
+      addAction(actions,'preview:search','Search this guide',()=>openGuide(preview.id),true);
     } else if(preview.connection_status==='pending') {
       actions.append(node('span','Requested','request-state'));
       addAction(actions,'preview:cancel','Cancel request',()=>updateConnection(preview,'outgoing','unfollow','Request canceled.'));
@@ -90,6 +90,13 @@ function createFriends({beforeSwitch, onSelect, onClear, onFollowing = () => {}}
   }
   function render() {
     controls.clear();
+    const guideSection = $('#friends-following').parentElement;
+    const finderSection = $('#friend-request-form').parentElement;
+    if(connections.following.length && guideSection.previousElementSibling === finderSection) {
+      finderSection.before(guideSection);
+    } else if(!connections.following.length && finderSection.previousElementSibling === guideSection) {
+      guideSection.before(finderSection);
+    }
     $('#friends-sign-in').hidden = signedIn;
     $('#friends-member').hidden = !signedIn;
     $('#friends-refresh').hidden = !signedIn;
@@ -99,7 +106,7 @@ function createFriends({beforeSwitch, onSelect, onClear, onFollowing = () => {}}
     renderPreview();
     const groups = [
       ['following','',[
-        ['Search guide','read',''],
+        ['Search this guide','read',''],
         ['Stop following','unfollow','You stopped following this guide.']
       ]],
       ['requests','Received',[

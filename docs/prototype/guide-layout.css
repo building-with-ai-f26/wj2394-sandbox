@@ -58,7 +58,6 @@ main .text-button { min-height: 44px; overflow-wrap: anywhere; }
   letter-spacing: -.025em;
   text-wrap: balance;
 }
-#guide-context { margin: 0 0 6px; }
 .guide-picker summary { font-size: 14px; }
 .guide-picker summary strong { color: var(--wine); }
 .guide-choices { max-width: 420px; border-radius: 6px; }
@@ -130,6 +129,12 @@ main .text-button { min-height: 44px; overflow-wrap: anywhere; }
 #discover-view .place-more[open] { padding-bottom: 8px; }
 
 /* Saved places */
+.saved-search { max-width: 32rem; margin: 16px 0; }
+.saved-search label { color: var(--ink); font-weight: 650; }
+#saved-query { min-height: 44px; font-size: 16px; }
+#saved-query::placeholder { color: var(--muted); }
+#saved-search-status { margin: 7px 0 0; }
+#saved-search-status:empty { display: none; }
 #guide-storage-note { color: var(--muted); margin: 0 0 9px; font-size: 14px; }
 #queue-summary { margin: 0 0 8px; color: var(--muted); }
 #places-view .saved-list { display: block; border-top: 1px solid var(--line); margin-bottom: 20px; }
@@ -147,7 +152,8 @@ main .text-button { min-height: 44px; overflow-wrap: anywhere; }
 }
 #places-view .saved-row.has-photo { grid-template-columns: 72px minmax(0, 1fr) auto; }
 .saved-row .place-photo { width: 72px; height: 76px; object-fit: cover; border-radius: 8px; margin-top: 2px; }
-#places-view .saved-row h3 { font-size: 18px; }
+#places-view .saved-row h3 { font-size: 20px; margin-bottom: 2px; }
+#places-view .saved-row .saved-place-meta { color: var(--ink); margin-top: 0; }
 #places-view .saved-row p { font-size: 13px; max-width: 52ch; }
 #places-view .saved-place-actions { margin: 0; min-width: 0; }
 #places-view .saved-place-actions summary { min-height: 44px; align-content: center; color: var(--wine); font-size: 13px; }

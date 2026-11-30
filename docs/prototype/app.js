@@ -405,7 +405,10 @@ for(const id of ['feedback-helpful','feedback-not-yet']) {
   $('#' + id).addEventListener('click', () => {$('#shortlist-feedback-status').textContent = 'Thanks for your feedback.';});
 }
 function renderDiscover() {
-  $('#demo-controls').hidden = demoMode;
+  const demoControls = $('#demo-controls');
+  const sampleParent = signedInAccountId && places.length ? $('.occasion-starters') : $('#discover-options');
+  if(demoControls.parentElement !== sampleParent) sampleParent.append(demoControls);
+  demoControls.hidden = demoMode;
   $('#demo-notice').hidden = !demoMode;
   $('#guide-picker').hidden = demoMode;
   const results = $('#results');
@@ -610,6 +613,20 @@ $('#remove-selected-places').addEventListener('click', () => {
   selectedPlaces.clear();
   changed();
 });
+function filterSavedPlaces() {
+  const query = $('#saved-query').value.trim().toLocaleLowerCase();
+  const terms = query.split(/\s+/).filter(Boolean);
+  let matches = 0;
+  for(const row of $('#my-places').querySelectorAll('.saved-row')) {
+    row.hidden = !terms.every(term => row.dataset.searchText.includes(term));
+    if(!row.hidden) matches++;
+  }
+  $('#saved-search-status').textContent = query && places.length
+    ? matches ? `${matches} of ${places.length} saved places` : 'No matches. Try a different name, neighborhood, or category.'
+    : '';
+}
+$('#saved-query').addEventListener('input', filterSavedPlaces);
+
 function renderSaved() {
   const currentIds = new Set(places.map(place => String(place.id)));
   selectedPlaces.forEach(id => {if(!currentIds.has(id)) selectedPlaces.delete(id);});
@@ -618,15 +635,21 @@ function renderSaved() {
   $('#queue-summary').textContent = `${places.length} saved · ${readyCount} in your guide · ${places.filter(p=>p.recommended).length} personally recommended · ${places.length-readyCount} hidden from suggestions`;
   $('#export-places').disabled = !places.length;
   $('#show-all-in-guide').disabled = readyCount === places.length;
+  $('#saved-search').hidden = !places.length;
   const list=$('#my-places');
   const expanded = new Set([...list.querySelectorAll('.saved-place-actions[open]')].map(detail=>detail.parentElement.dataset.placeId));
   list.replaceChildren();
   updateSelection();
-  if(!places.length) {const empty=element('div','empty');empty.append(element('h3','','No saved places yet'),element('p','','Add one place or bring over a Google Maps list.'));list.append(empty);observePhotoRows(list,!$('#places-view').hidden);return;}
+  if(!places.length) {const empty=element('div','empty');empty.append(element('h3','','No saved places yet'),element('p','','Add one place or bring over a Google Maps list.'));list.append(empty);filterSavedPlaces();observePhotoRows(list,!$('#places-view').hidden);return;}
   places.forEach(place => {
     const row=element('article','saved-row'), content=element('div');
     row.dataset.placeId = place.id;
     const enriched=placeDetails(place);
+    row.dataset.searchText = [
+      place.name, enriched.neighborhood, enriched.typeLabel,
+      enriched.category !== 'unknown' && I.categoryLabel(enriched.category),
+      ...(enriched.cuisines || []),
+    ].filter(Boolean).join(' ').toLocaleLowerCase();
     const selection = element('label','place-selection');
     const checkbox = element('input');
     checkbox.type = 'checkbox';
@@ -642,29 +665,33 @@ function renderSaved() {
     selection.append(checkbox,element('span','','Select'));
     content.append(element('h3','',place.name));
     const metadata = metadataFor(enriched);
-    if(metadata) content.append(element('p','',metadata));
+    if(metadata) content.append(element('p','saved-place-meta',metadata));
     if(venueResearch.state(place)==='checking' || google.enrichmentState(place)==='checking') {
       content.append(element('p','small','Checking venue details…'));
     }
     if(place.note) content.append(element('p','',place.note));
-    content.append(element('p','',place.recommended ? 'Personally recommended' : `${place.listName ? 'Saved list: '+place.listName : 'Saved place'} · Not personally endorsed`));
+    const provenance = [place.listName && `Saved list: ${place.listName}`,
+      place.recommended ? 'Personally recommended' : 'Not personally endorsed'].filter(Boolean);
+    content.append(element('p','saved-place-provenance',provenance.join(' · ')));
     const link=externalLink('Open in Maps ↗',google.placeURL(place));content.append(link);
     const actions=element('div','actions');actions.append(button('Edit',()=>openEditor(place)),button(I.ready(place)?'Hide place':'Show in guide',()=>{place.inGuide=!I.ready(place);changed();}),button('Remove',()=>{
       if(!window.confirm(`Remove “${place.name}” from this browser?`)) return;
       google.forget(place.id);places=places.filter(p=>p.id!==place.id);if($('#place-id').value===place.id) closeEditor();changed();
     },'text-button'),google.action(place));
     if(place.googlePlaceId)actions.append(button('Change Google match',()=>google.rematch(place),'text-button'));
-    const extra=google.extras(place);if(extra)content.append(extra);
+    const extra=google.extras(place);
     const manage = element('details','saved-place-actions');
     manage.open = expanded.has(String(place.id));
     const summary = element('summary','','Manage');
     summary.setAttribute('aria-label',`Manage ${place.name}`);
     manage.append(summary,selection,element('p','small',I.ready(place) ? 'In your guide' : 'Hidden from your guide'),actions);
+    if(extra) manage.append(extra);
     addDetailSources(manage,enriched);
     row.append(content,manage);
     addPlacePhoto(row,enriched,content);
     list.append(row);
   });
+  filterSavedPlaces();
   observePhotoRows(list,!$('#places-view').hidden);
 }
 let sharedListRequest = null;
@@ -1018,6 +1045,7 @@ account = createAccounts({
   onSession: signedIn => {
     friends.setSession(signedIn);
     if(!signedIn) {
+      $('#saved-query').value = '';
       if(signedInAccountId) refreshVenueAllowances();
       signedInAccountId = null;
       profileSetupOpened = false;
@@ -1028,6 +1056,7 @@ account = createAccounts({
     if(!id || id === signedInAccountId) return;
     const finishedSetup = profileSetupOpened;
     profileSetupOpened = false;
+    $('#saved-query').value = '';
     signedInAccountId = id;
     refreshVenueAllowances();
     let seen = tourSeen.has(id);
