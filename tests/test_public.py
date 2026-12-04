@@ -96,6 +96,31 @@ class PublicModeTests(unittest.TestCase):
             server.server_close()
             thread.join()
 
+    def test_public_root_serves_the_app_and_its_assets(self):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), QuietHandler)
+        server.public_origin = 'https://demo.example'
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        connection = HTTPConnection('127.0.0.1', server.server_port)
+        try:
+            def get(path):
+                connection.request('GET', path)
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200, path)
+                return response.read()
+
+            app = get('/?signin=google')
+            self.assertIn(b'id="discover-view"', app)
+            self.assertEqual(app, get('/prototype/'))
+            self.assertEqual(get('/app.js'), get('/prototype/app.js'))
+            self.assertEqual(get('/guide-layout.css'), get('/prototype/guide-layout.css'))
+            self.assertIn(b'Open the live Inner Table', get('/index.html'))
+        finally:
+            connection.close()
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
     def test_only_verified_owner_bypasses_caps_and_sign_in_stays_reachable(self):
         origin = 'https://demo.example'
         owner_id = '1442ca54-196b-4d68-a6b9-91230125f4ba'

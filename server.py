@@ -229,6 +229,17 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "docs"), **kwargs)
 
+    def translate_path(self, path):
+        route = urlsplit(path).path
+        if getattr(self.server, 'public_origin', ''):
+            if route == '/':
+                return super().translate_path('/prototype/index.html')
+            if re.fullmatch(r'/[a-z0-9-]+\.(?:css|js)|/artwork/[a-zA-Z0-9_.-]+', route):
+                app_asset = super().translate_path('/prototype' + route)
+                if Path(app_asset).is_file():
+                    return app_asset
+        return super().translate_path(path)
+
     def setup(self):
         super().setup()
         if getattr(self.server, 'public_origin', ''):
@@ -359,12 +370,13 @@ class Handler(SimpleHTTPRequestHandler):
             if route.path == '/api/account/google/callback':
                 try:
                     _, cookie = self.server.accounts.finish_google(parse_qs(route.query).get('code', [''])[0], self.headers.get('Cookie'))
-                    destination = '/prototype/?signin=google'
+                    sign_in = 'google'
                 except AccountError:
                     cookie = None
-                    destination = '/prototype/?signin=failed'
+                    sign_in = 'failed'
                 self.send_response(303)
-                self.send_header('Location', destination)
+                entry = '/' if getattr(self.server, 'public_origin', '') else '/prototype/'
+                self.send_header('Location', f'{entry}?signin={sign_in}')
                 if cookie:
                     self.send_header('Set-Cookie', cookie)
                 secure = '; Secure' if getattr(self.server, 'public_origin', '') else ''
@@ -506,7 +518,7 @@ def main():
                                  places_limit,
                                  os.getenv("GOOGLE_PLACES_REVIEWS_ENABLED", "false").lower() == "true",
                                  UsageLog(ROOT / ".local" / "usage.jsonl"))
-    print('Inner Table. app: ' + (origin or f'http://127.0.0.1:{args.port}') + '/prototype/', flush=True)
+    print('Inner Table. app: ' + (origin + '/' if origin else f'http://127.0.0.1:{args.port}/prototype/'), flush=True)
     print("Google key configured: " + ("yes" if server.places.key else "no") + "; key values are never printed.", flush=True)
     try:
         server.serve_forever()

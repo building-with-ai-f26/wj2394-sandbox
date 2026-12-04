@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const {test} = require('node:test');
 
-async function loadAnalytics(hash = '', pathname = '/prototype/') {
+async function loadAnalytics(hash = '', pathname = '/prototype/', appAtRoot = false) {
   const listeners = {};
   const captures = [];
   let options;
@@ -12,6 +12,7 @@ async function loadAnalytics(hash = '', pathname = '/prototype/') {
     capture(name, properties) { captures.push({name, properties}); }
   };
   const document = {
+    getElementById(id) { return appAtRoot && id === 'discover-view' ? {} : null; },
     currentScript: {src: 'http://localhost:8001/analytics.js'},
     addEventListener(name, listener) { listeners[name] = listener; },
     createElement() { return {}; },
@@ -62,4 +63,10 @@ test('report demo clicks use a fixed label and exclude link contents', async () 
   const count = captures.length;
   listeners.click({target:{closest:() => control}});
   assert.equal(captures.length, count);
+});
+
+test('the app at the clean root retains private-region recording blocks', async () => {
+  const {options, captures} = await loadAnalytics('', '/', true);
+  assert.ok(options.session_recording.blockSelector.includes('#my-places'));
+  assert.equal(captures.at(-1).properties.surface, 'prototype');
 });
