@@ -1,7 +1,7 @@
 /* Analytics records fixed control names. Private app regions are blocked in replay. */
 (async function () {
   const script = document.currentScript;
-  const isPrototype = location.pathname.includes('/prototype/');
+  const isPrototype = location.pathname.includes('/prototype/') || Boolean(document.getElementById('discover-view'));
   const surface = isPrototype ? 'prototype' : 'report';
   const environment = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'local' : 'public';
   const controls = new Set(['try-demo', 'leave-demo', 'feedback-helpful', 'feedback-not-yet', 'plan-send', 'reset', 'show-add', 'confirm-import', 'cancel-import',
