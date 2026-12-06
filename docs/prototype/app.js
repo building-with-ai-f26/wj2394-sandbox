@@ -399,6 +399,11 @@ const planChat = createPlanChat({
     $('#shortlist-feedback-status').textContent = '';
     google.checkShortlistPhotos(shortlistPhotoIds(result));
     renderDiscover();
+    if(result?.matches?.length) {
+      document.dispatchEvent(new CustomEvent('inner-table-shortlist', {
+        detail: {guideType: demoMode ? 'sample' : friendGuide ? 'friend' : 'personal', resultCount: result.matches.length}
+      }));
+    }
   }
 });
 for(const id of ['feedback-helpful','feedback-not-yet']) {

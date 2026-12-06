@@ -1,5 +1,6 @@
 /* Analytics records fixed control names. Private app regions are blocked in replay. */
 (async function () {
+  if (/(?:access_token|refresh_token|error_description)=/.test(location.hash + location.search)) return;
   const script = document.currentScript;
   const isPrototype = location.pathname.includes('/prototype/') || Boolean(document.getElementById('discover-view'));
   const surface = isPrototype ? 'prototype' : 'report';
@@ -11,9 +12,13 @@
     'account-profile-form', 'friend-request-form']);
   const reportLinks = new Set(['showcase', 'prd', 'build-log', 'repository', 'prototype']);
   let posthog;
+  let ready = false;
+  const pending = [];
 
   function capture(name, properties = {}) {
-    posthog?.capture(name, {surface, environment, ...properties});
+    const payload = {surface, environment, ...properties};
+    if (ready) posthog.capture(name, payload);
+    else if (pending.length < 32) pending.push([name, payload]);
   }
 
   document.addEventListener('click', event => {
@@ -32,8 +37,14 @@
     if (forms.has(event.target.id)) capture('form_submitted', {form: event.target.id});
   });
 
+  if (isPrototype) document.addEventListener('inner-table-shortlist', event => {
+    const {guideType, resultCount} = event.detail || {};
+    if (['sample', 'friend', 'personal'].includes(guideType) && Number.isInteger(resultCount) && resultCount > 0) {
+      capture('shortlist_generated', {guide_type: guideType, result_count: resultCount});
+    }
+  });
+
   try {
-    if (/(?:access_token|refresh_token|error_description)=/.test(location.hash + location.search)) return;
     const response = await fetch(new URL('analytics-config.json', script.src));
     if (!response.ok) return;
     const config = await response.json();
@@ -73,7 +84,11 @@
           }
           return event;
         },
-        loaded: () => capture('$pageview', {$current_url: location.origin + location.pathname})
+        loaded: () => {
+          ready = true;
+          capture('$pageview', {$current_url: location.origin + location.pathname});
+          for (const [name, payload] of pending.splice(0)) posthog.capture(name, payload);
+        }
       });
     };
     document.head.append(sdk);
