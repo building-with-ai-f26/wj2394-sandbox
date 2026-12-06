@@ -28,4 +28,4 @@ The hosted app limits requests to 60 per visitor IP and 300 across the demo per 
 
 ## Independent agent review
 
-Review pending.
+A read-only course review on December 6 checked this document against repository evidence and course build milestones. It found the security claims appropriately scoped, including the distinction between the local two-account rehearsal and hosted denial evidence. It also identified the missing screenshot attachment. This was a documentation review, not an independent security audit or penetration test.
