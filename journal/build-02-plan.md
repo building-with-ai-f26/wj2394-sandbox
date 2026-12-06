@@ -154,3 +154,9 @@ Add accounts, profiles, following and guide permissions. Start with private prof
 ## 6. Pod Critique Sign-off
 - **Tested by podmate(s):** 
 - **Key feedback to address next:**
+
+## Time estimate record · December 6, 2026
+
+- **Estimated project time:** approximately 0.6 hours.
+- **Observed commit windows, New York time:** November 12, 4:13–4:36 p.m. (23 minutes); November 16, 9:52–10:02 a.m. (10 minutes).
+- **Method and limits:** grouped nearby commit timestamps into short activity windows, excluded longer gaps, and rounded 33 minutes to 0.6 hours. These timestamps show repository activity, not continuous attention. Unobserved work between commits is not measured, so this is a conservative estimate rather than a complete total.
