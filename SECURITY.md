@@ -8,7 +8,9 @@ The Build 4 browser rehearsal was completed Tuesday, December 1, 2026, using two
 
 The rollback-only Supabase suite covers pending, approved, and revoked relationships, hidden-place filtering, and self-approval protection. Its fictional test records are rolled back.
 
-![Build 4 two-account access test](docs/assets/build-4-two-account-test.png)
+![Privacy-masked PostHog session replay of the Inner Table prototype](docs/assets/build-4-two-account-test.png)
+
+The image shows a recorded prototype session with page text masked. It does not visibly show both account sessions or the access outcome; those test details are builder-reported.
 
 ## Key search
 
@@ -28,4 +30,4 @@ The hosted app limits requests to 60 per visitor IP and 300 across the demo per 
 
 ## Independent agent review
 
-A read-only course review on December 6 checked this document against repository evidence and course build milestones. It found the security claims appropriately scoped, including the distinction between the local two-account rehearsal and hosted denial evidence. It also identified the missing screenshot attachment. This was a documentation review, not an independent security audit or penetration test.
+A read-only course review on December 6 checked this document against repository evidence and course build milestones. It found the security claims appropriately scoped, including the distinction between the local two-account rehearsal and hosted denial evidence. It identified the missing screenshot attachment at review time. The redacted replay was added afterward, but it does not independently show the two-account access outcome. This was a documentation review, not an independent security audit or penetration test.
