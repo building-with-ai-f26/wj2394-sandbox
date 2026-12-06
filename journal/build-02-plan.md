@@ -98,7 +98,7 @@ Added a multi-turn plan composer and local OpenRouter endpoint. The configurable
 
 Checks passed 27 JavaScript tests and 14 Python tests, including mocked follow-ups, unknown-ID rejection and malformed replies. Browser inspection confirmed the composer and 76 saved places. The live loopback check remained unverified after its execution request was rejected. Personal screenshots were excluded.
 
-Clock evidence spans 11:50 AM to 12:12 PM America/New_York. An approximately 18-minute browser-tool wait is excluded from work-time estimation. Reconciled active duration remains pending.
+Clock evidence spans 11:50 AM to 12:12 PM America/New_York. An approximately 18-minute browser-tool wait is excluded from work-time estimation, leaving about four minutes in this observed interval.
 - **Agent(s) & Model(s) used:** 
 - **How you briefed/directed it (key prompts or `AGENTS.md` updates):** 
 - **Where you had to step in, edit by hand, or reset context:** 
@@ -142,10 +142,10 @@ OpenRouter connection was confirmed with one successful live request using a fic
 - Continue the approved estimated, pre-tax weekly subscription allocation of $4.62, calculated as $20 × 12 ÷ 52. Record runtime charges separately once confirmed.
 - This continuation's end was observed at 11:42 AM. Its earlier start was not retained across context compaction, so this entry adds no duration. Weekly hours remain pending reconciliation with observed sessions and commit timestamps. Unobserved gaps and GitHub tab time are excluded.
 - Checks passed for 27 JavaScript tests and 2 usage-log tests. The earlier server suite passed 9 tests. Browser verification used the existing guide without publishing its contents.
-- **Agent / Token spend this week:** `$___`
-- **Hosting / API runtime spend this week:** `$___`
-- **Your hours spent this week:** `___ hrs`
-- **Cumulative project spend to date:** `$___`
+- **Agent / Token spend this week:** Approximately $4.62 estimated, pre-tax ChatGPT Plus allocation; exact project-level coding-agent tokens are unavailable.
+- **Hosting / API runtime spend this week:** $0.0315225 provider-reported OpenRouter usage. Google Cloud showed $0.00 as of November 1–16, but billing may be delayed; 106 Google requests were recorded. PostHog and Mobbin charges were not confirmed.
+- **Your hours spent this week:** Approximately 1.0 hour of documented partial activity, not a complete weekly total.
+- **Cumulative project spend to date:** Approximately $9.27 known subtotal for Builds 1 and 2, excluding Google and other charges awaiting confirmation.
 
 ## Next build priorities approved by the builder
 
@@ -157,6 +157,6 @@ Add accounts, profiles, following and guide permissions. Start with private prof
 
 ## Time estimate record · December 6, 2026
 
-- **Estimated project time:** approximately 0.6 hours.
-- **Observed commit windows, New York time:** November 12, 4:13–4:36 p.m. (23 minutes); November 16, 9:52–10:02 a.m. (10 minutes).
-- **Method and limits:** grouped nearby commit timestamps into short activity windows, excluded longer gaps, and rounded 33 minutes to 0.6 hours. These timestamps show repository activity, not continuous attention. Unobserved work between commits is not measured, so this is a conservative estimate rather than a complete total.
+- **Estimated documented activity:** approximately 1.0 hour (62 minutes 29 seconds), partial coverage.
+- **Observed windows, New York time:** November 10, 11:50 a.m.–12:12 p.m. (about 4 minutes after excluding the documented 18-minute browser wait), and 12:59–1:05 p.m.; November 12, 2:49:04–2:49:52 p.m., 3:14–3:23:38 p.m., and 4:13–4:36 p.m.; November 16, 9:29:15–9:32:44 a.m., 9:36:39–9:39:03 a.m., 9:46:40–9:49:09 a.m., and 9:51:19–10:02 a.m.
+- **Method and limits:** combined the clock observations with the dated commit windows, counting the November 12 design pass inside its 4:13–4:36 window and the November 16 9:51–10:02 window once. Excluded gaps, incomplete start or end-only sessions, and work before retained observations. Some elapsed windows include tool waits. This is a partial activity estimate, not measured attention or a complete weekly total.
