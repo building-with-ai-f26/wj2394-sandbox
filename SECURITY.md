@@ -4,7 +4,7 @@ Reviewed December 6, 2026. This record describes the public Render demo and the 
 
 ## Two-account access test
 
-The Build 4 browser rehearsal used two test accounts, public venue examples, and simulated provider responses. The follower requested access, the owner approved, the follower searched the approved guide, and revocation cleared the friend guide on refresh. Hidden places were excluded from the shared view. The recorded result was a successful local UI rehearsal; it does not establish live provider behavior or a hosted denial result.
+The Build 4 browser rehearsal was completed Tuesday, December 1, 2026, using two real Inner Table. account sessions. The follower requested access, the owner approved, the follower searched the approved guide, and revocation cleared the friend guide on refresh. Hidden places were excluded from the shared view. The recorded result was a successful UI rehearsal with simulated provider responses; it does not establish live provider behavior or a hosted access-denial result.
 
 The rollback-only Supabase suite covers pending, approved, and revoked relationships, hidden-place filtering, and self-approval protection. Its fictional test records are rolled back.
 
