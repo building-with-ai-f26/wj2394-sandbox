@@ -26,10 +26,10 @@ Optional working notes. Publish your required build log on `docs/index.html`; no
 - **How you diagnosed and fixed (or rolled back) them:** 
 
 ## 5. What it cost
-- **Agent / Token spend this week:** `$___`
-- **Hosting / API runtime spend this week:** `$___`
-- **Your hours spent this week:** `___ hrs`
-- **Cumulative project spend to date:** `$___`
+- **Agent / Token spend this week:** Approximately $4.62 estimated, pre-tax ChatGPT Plus allocation. The $0.0265524 model pilot on November 22 falls inside the Build 3 provider-ledger window and is not added a second time without itemized reconciliation.
+- **Hosting / API runtime spend this week:** Charges for six live Google Places calls and later hosted OpenRouter requests await provider reconciliation. Local fixture checks used no runtime provider spend.
+- **Your hours spent this week:** Approximately 4.3 hours of documented partial activity, including tool waits; not measured attention.
+- **Cumulative project spend to date:** Approximately $18.55 known costs, excluding Google and hosted provider charges awaiting reconciliation.
 
 ## 6. Pod Critique Sign-off
 - **Tested by podmate(s):** 
@@ -134,6 +134,7 @@ The local patch uses the client address supplied by Cloudflare on the public Ren
 
 ## Time estimate record · December 6, 2026
 
-- **Estimated project time:** approximately 3.2 hours.
-- **Observed activity windows, New York time:** November 23, 2:01–2:32 p.m.; November 24, 9:58–11:45 a.m.; November 25, 9:11–9:13 a.m. and 1:10–1:17 p.m.; November 28, 4:12–4:53 p.m.; November 29, 1:50–1:56 a.m.
-- **Method and limits:** grouped nearby commit timestamps into short activity windows, excluded gaps longer than 60 minutes, and rounded 194 minutes to 3.2 hours. The November 28 interval includes the seven-minute baseline evaluation, and the November 29 interval includes the three-minute rerun. Timestamps show repository activity, not continuous attention; unobserved work between commits is not measured. This is a documented estimate, not measured attention.
+- **Estimated documented activity:** approximately 4.3 hours (258 minutes), partial coverage.
+- **Commit activity windows, New York time:** November 23, 2:01–2:32 p.m.; November 24, 9:58–11:45 a.m.; November 25, 9:11–9:13 a.m. and 1:10–1:17 p.m.; November 28, 4:12–4:53 p.m.; November 29, 1:50–1:56 a.m. These total 194 minutes.
+- **Additional complete clock/checkpoint windows counted once:** November 22, 12:36–12:55 a.m., 12:58–1:06 a.m., 1:14–1:21 a.m. and 1:23–1:31 a.m. (42 minutes); November 23, 1:52–1:59 p.m. (7 minutes); November 24, 9:55–9:56 a.m. (1 minute); November 25, 10:44–10:54 a.m. and 5:04–5:08 p.m. (14 minutes). These add 64 minutes beyond the commit windows, for 258 minutes total.
+- **Method and limits:** included fully dated clocked work windows and commit activity windows, counted overlaps once, excluded gaps longer than 60 minutes and single checkpoints without durations. Some elapsed windows include tool waits. This is a partial activity estimate, not measured attention; unobserved work is not measured.
