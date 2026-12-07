@@ -29,9 +29,9 @@
   </details>
   <div id="demo-notice" class="sample-guide" hidden><strong>NYC sample guide</strong><button id="leave-demo" class="text-button" type="button">Return to my places</button></div>
 </div>
-<section id="welcome-tour" aria-labelledby="tour-heading" hidden>
-  <div class="tour-top"><span id="tour-progress"></span><button id="tour-skip" class="text-button" type="button">Skip tour</button></div>
-  <h2 id="tour-heading" tabindex="-1"></h2>
+<section id="welcome-tour" role="region" aria-labelledby="tour-heading" hidden>
+  <div class="tour-top"><span id="tour-progress" role="status" aria-live="polite"></span><button id="tour-skip" class="text-button" type="button">Skip tour</button></div>
+  <h2 id="tour-heading" tabindex="-1" aria-describedby="tour-copy"></h2>
   <p id="tour-copy"></p>
   <div class="tour-actions">
     <button id="tour-back" class="secondary" type="button" hidden>Back</button>
@@ -210,6 +210,7 @@
   <p id="profile-personal-help" class="small">Your photo and bio are visible to people you approve to read your guide.</p>
 </div>
 <div class="actions"><button id="profile-save" class="primary" type="submit">Save profile</button><button id="profile-setup-skip" class="text-button" type="button" hidden>Skip for now</button></div></form></details>
+<button id="tour-replay" class="secondary" type="button">Replay beginner guide</button>
 <details class="utility-group" id="guide-settings"><summary>Guide and device settings</summary><p>Copy this browser’s saved places, personal notes and statuses to your private account. Existing account entries are kept when a Maps link appears in both guides.</p>
 <button id="account-copy" type="button" class="primary">Copy device places to my account</button>
 <div class="actions"><button id="account-use-cloud" class="secondary" type="button">Use my account guide</button><button id="account-use-device" class="secondary" type="button">Use this device’s guide</button></div>

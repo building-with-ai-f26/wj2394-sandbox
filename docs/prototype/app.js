@@ -264,8 +264,9 @@ function persist() {
   try {localStorage.setItem(STORE,JSON.stringify({version:1,places})); $('#storage-status').textContent = '';}
   catch {$('#storage-status').textContent = 'Browser storage is unavailable or full. Changes are kept for this session only. Export a backup to keep them.';}
 }
-function showView(view) {
-  if(view !== 'discover') dismissTour();
+function showView(view, preserveTour = false) {
+  const currentView = document.querySelector('main > section[id$="-view"]:not([hidden])')?.id.replace(/-view$/, '');
+  if(!preserveTour && currentView !== view && !$('#welcome-tour').hidden) dismissTour();
   $('#discover-view').hidden = view !== 'discover'; $('#places-view').hidden = view !== 'places'; $('#account-view').hidden = view !== 'account'; $('#friends-view').hidden = view !== 'friends';
   if(observedPhotoList?.closest('section[hidden]')) observePhotoRows(observedPhotoList,false);
   document.querySelectorAll('nav [data-view]').forEach(node => {node.classList.toggle('active',node.dataset.view === view); if(node.dataset.view === view) node.setAttribute('aria-current','page'); else node.removeAttribute('aria-current');});
@@ -288,7 +289,11 @@ function setDemoMode(enabled) {
 }
 $('#try-demo').addEventListener('click', () => {
   setDemoMode(true);
-  if(!tour.hidden) dismissTour();
+  if(!tour.hidden) {
+    tourStep = tourSteps.findIndex(step => step.target === '#search-form .search-field');
+    renderTour();
+    return;
+  }
   $('#shortlist-heading').focus();
 });
 $('#leave-demo').addEventListener('click', () => {
@@ -934,24 +939,71 @@ const tourNext = $('#tour-next');
 const tourBack = $('#tour-back');
 const tourSample = $('#tour-sample');
 const tourSteps = [
-  ['#guide-context', 'Choose a guide', 'Open Search in to choose My places or a friend’s approved guide.'],
-  ['#search-form .search-field', 'Describe your plan', 'Tell us who’s coming, what you feel like, or an area and budget. An example fills the draft so you can edit it before sending.'],
-  ['#shortlist-anchor', 'Read the shortlist', 'See who saved each place and why it fits your plan. Open Place details for sources and the Maps link.']
+  {
+    view:'places', target:'#places-view .view-heading', title:'Build your guide',
+    copy:'In My places, add one place, import a Google Maps shared-list link, or upload a Saved-list CSV from Google Takeout. Imports add places right away; you can edit details or hide places later.'
+  },
+  {
+    view:'account', target:'#guide-settings', title:'Back up or move your guide',
+    copy:'Your device guide stays in this browser until you copy it to your private account in Profile. Use My places → Manage saved places to export or restore a backup. Approved friends see only places you choose to show.'
+  },
+  {
+    view:'friends', target:'#friend-request-form', title:'Find and follow a friend',
+    copy:'In Friends, enter their exact @username, review the profile, and send a request to read their visible places. They must approve first. If you skipped setting your own username, choose one in Profile, then replay this guide there.'
+  },
+  {
+    view:'friends', target:'#friend-sharing', title:'Approve a request to your guide',
+    copy:'Incoming requests appear in Requests on this page. If none are listed yet, keep going and check back later. Approve only if you want to share the places you have set to show. Reading their guide is separate: send your own request and wait for their approval.'
+  },
+  {
+    view:'discover', target:'#guide-picker', title:'Choose a guide to search',
+    copy:'In Discover, open Search in and choose an approved friend’s guide. You can browse all places in that guide too. No approved guide yet? Continue through the chat step and choose Show sample places at the end.'
+  },
+  {
+    view:'discover', target:'#search-form .search-field', title:'Tell us about the plan',
+    copy:'Describe the occasion, neighborhood, and budget, then choose Find places. Use follow-up messages to refine the plan. Inner Table searches only the guide you selected.'
+  },
+  {
+    view:'discover', target:'#shortlist-anchor', title:'Read the ranked shortlist',
+    copy:'Each result explains why it may fit and can show guide notes and sources under Place details. If nothing fits, relax a constraint or choose another guide. Confirm uncertain hours, prices, and availability with the venue.'
+  }
 ];
 let tourStep = 0;
 let tourTarget = null;
+let tourReplay = false;
+const tourDetailsState = new Map();
 const tourSeen = new Set();
 
+function activeViewName() {
+  return document.querySelector('main > section[id$="-view"]:not([hidden])')?.id.replace(/-view$/, '') || 'discover';
+}
+
 function renderTour() {
-  const [selector, heading, copy] = tourSteps[tourStep];
+  const step = tourSteps[tourStep];
+  if(activeViewName() !== step.view) showView(step.view,true);
+  if(step.target === '#guide-picker' && demoMode) setDemoMode(false);
   $('#plan-start').hidden = tourStep !== tourSteps.length - 1 || planResults !== null || demoMode || browseFriendPlaces;
   tourTarget?.classList.remove('tour-target');
-  tourTarget = $(selector);
+  let targetSelector = step.target;
+  if(tourStep === 3) {
+    const approveButton = $('#friends-requests [data-friend-action$=":approve"]');
+    targetSelector = approveButton ? '#friend-requests-panel' : '#friend-sharing';
+  }
+  tourTarget = $(targetSelector);
+  if(!tourTarget) {
+    dismissTour();
+    return;
+  }
+  const details = tourTarget.matches('details') ? tourTarget : tourTarget.closest('details');
+  if(details) {
+    if(!tourDetailsState.has(details)) tourDetailsState.set(details,details.open);
+    details.open = true;
+  }
   tourTarget.classList.add('tour-target');
   tourTarget.after(tour);
   $('#tour-progress').textContent = `${tourStep + 1} of ${tourSteps.length}`;
-  tourHeading.textContent = heading;
-  $('#tour-copy').textContent = copy;
+  tourHeading.textContent = step.title;
+  $('#tour-copy').textContent = step.copy;
   tourBack.hidden = tourStep === 0;
   tourNext.textContent = tourStep === tourSteps.length - 1 ? 'Done' : 'Next';
   tourSample.hidden = tourStep !== tourSteps.length - 1 || demoMode;
@@ -959,10 +1011,11 @@ function renderTour() {
   tour.scrollIntoView({block:'nearest'});
 }
 
-function startTour() {
+function startTour({returnToProfile = false} = {}) {
+  if(!tour.hidden) dismissTour();
+  tourReplay = returnToProfile;
   tourStep = 0;
   tour.hidden = false;
-  showView('discover');
   renderTour();
 }
 
@@ -970,13 +1023,34 @@ function dismissTour() {
   tour.hidden = true;
   tourTarget?.classList.remove('tour-target');
   tourTarget = null;
+  for(const [details,wasOpen] of tourDetailsState) details.open = wasOpen;
+  tourDetailsState.clear();
   $('#plan-start').hidden = true;
 }
 
 function finishTour() {
   if(tour.hidden) return;
+  const id = signedInAccountId;
+  if(id) {
+    tourSeen.add(id);
+    try {localStorage.setItem('inner-table-tour-v1:' + id, 'seen');} catch {}
+  }
+  const returnToProfile = tourReplay;
+  const activeView = activeViewName();
+  tourReplay = false;
   dismissTour();
-  $('#occasion').focus();
+  if(returnToProfile) {
+    showView('account');
+    $('#tour-replay').focus({preventScroll:true});
+  } else if(activeView === 'discover') {
+    $('#occasion').focus();
+  } else {
+    const heading = document.querySelector('#' + activeView + '-view h1');
+    if(heading) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
+  }
 }
 
 tourNext.addEventListener('click', () => {
@@ -993,12 +1067,13 @@ tourBack.addEventListener('click', () => {
   renderTour();
 });
 $('#tour-skip').addEventListener('click', finishTour);
+$('#tour-replay').addEventListener('click', () => startTour({returnToProfile:true}));
 tourSample.addEventListener('click', () => {
   setDemoMode(true);
   renderTour();
 });
 document.addEventListener('keydown', event => {
-  if(event.key === 'Escape' && !tour.hidden && !$('#discover-view').hidden) {
+  if(event.key === 'Escape' && !tour.hidden && !document.querySelector('dialog[open]')) {
     event.preventDefault();
     finishTour();
   }
@@ -1039,8 +1114,6 @@ account = createAccounts({
       }
       return;
     }
-    tourSeen.add(id);
-    try {localStorage.setItem('inner-table-tour-v1:' + id, 'seen');} catch {}
     startTour();
   },
   getDevicePlaces: () => devicePlaces,
