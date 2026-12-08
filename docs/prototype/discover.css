@@ -197,7 +197,7 @@ main:has(#discover-view:not([hidden])) {
 #welcome-tour p { margin: 0 0 10px; color: #383e28; font-size: 14px; max-width: 48ch; }
 #welcome-tour .primary, #welcome-tour .secondary { min-height: 44px; }
 #welcome-tour .secondary { background: transparent; color: #272b19; border-color: #6b7352; }
-#discover-view #welcome-tour #tour-skip { color: #383e28; }
+#welcome-tour #tour-skip { color: #383e28; }
 .tour-target { outline: 2px solid #6a7243; outline-offset: 4px; border-radius: 5px; }
 
 @media (max-width: 760px) {

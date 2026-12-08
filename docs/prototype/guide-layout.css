@@ -66,9 +66,9 @@ main .text-button { min-height: 44px; overflow-wrap: anywhere; }
 #discover-view #occasion { min-height: 66px; }
 #discover-view .plan-message.user { background: #efefea; }
 #discover-view .plan-message.assistant { background: transparent; border-left: 1px solid var(--line); border-radius: 0; }
-#welcome-tour { background: #eef2ed; border-radius: 7px; }
+#welcome-tour { background: #eef2ed; border-radius: 7px; width: min(100%, 620px); }
 #welcome-tour { color: var(--ink); }
-#welcome-tour p, #discover-view #welcome-tour #tour-skip { color: var(--ink); }
+#welcome-tour p, #welcome-tour #tour-skip { color: var(--ink); }
 #welcome-tour .secondary { border-color: #8497a5; }
 .tour-target { outline-color: var(--wine); }
 
